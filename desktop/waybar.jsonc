@@ -1,0 +1,8 @@
+// Merge into your Waybar config. Add "custom/particular" to a modules-* list.
+{
+  "custom/particular": {
+    "format": "Particles",
+    "tooltip-format": "Open or close the particle wallpaper controls",
+    "on-click": "particular widget toggle"
+  }
+}

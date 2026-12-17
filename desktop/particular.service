@@ -1,0 +1,11 @@
+[Unit]
+Description=Particular particle-life wallpaper
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/particular/native/particle-paper
+Restart=no
+
+[Install]
+WantedBy=graphical-session.target

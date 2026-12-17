@@ -1,0 +1,11 @@
+.particular {
+  background-color: rgba(26, 30, 40, .9);
+  color: #e8ebee;
+  padding: 10px;
+  border-radius: 12px;
+  font: 13px sans-serif;
+  button { padding: 3px 6px; border-radius: 5px; }
+  .selected { background: #566982; color: white; }
+  .section { margin-top: 6px; font-weight: bold; }
+  scale { min-height: 15px; padding: 1px 5px; }
+}

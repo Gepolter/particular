@@ -1,0 +1,23 @@
+# Local binary package: place the pnpm release tarball in the same directory.
+pkgname=particular-wallpaper
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='GPU particle-life wallpaper and optional Eww controller for Wayland'
+arch=('x86_64')
+license=('MIT')
+depends=('glibc' 'gcc-libs' 'wayland' 'nodejs>=20' 'vulkan-icd-loader')
+optdepends=('eww: collapsible Wayland control panel' 'zenity: name new scenes from the panel' 'waybar: panel launcher' 'vulkan-driver: GPU acceleration')
+options=('!strip' '!debug')
+source=("$pkgname-$pkgver.tgz")
+# Local user-supplied artifact, not downloaded by makepkg.
+sha256sums=('SKIP')
+
+package() {
+  cd "$srcdir/package"
+  install -dm755 "$pkgdir/usr/lib/particular" "$pkgdir/usr/bin"
+  cp -r bin native desktop "$pkgdir/usr/lib/particular/"
+  ln -s /usr/lib/particular/bin/particular.mjs "$pkgdir/usr/bin/particular"
+  install -Dm644 desktop/particular.service "$pkgdir/usr/lib/systemd/user/particular.service"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

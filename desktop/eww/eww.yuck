@@ -1,0 +1,62 @@
+;; Independent config: no includes or variables from the user's main bar.
+(deflisten model :initial '{"running":false,"state":{},"error":"","scenes":[],"swatches":[],"can_undo":false}'
+  "exec node \"$PARTICULAR_CLI\" widget listen <>\"$PARTICULAR_EVENTS\"")
+(defvar expanded true)
+(defvar names '["red","orange","yellow","green","blue","purple"]')
+(defvar selected 0)
+(defvar choosing false)
+
+(defwidget slider [caption amount lo hi cmd]
+  (box :space-evenly false :spacing 8
+    (label :width 88 :halign "start" :text caption)
+    ;; GTK's scale adjustment reserves one unit at its upper end. Use milli-units
+    ;; so a 0..1 control has real travel and both endpoints are reachable.
+    (scale :hexpand true :min {lo * 1000} :max {hi * 1000 + 1} :round-digits 0 :value {amount * 1000}
+      :onchange {model.running ? "echo 'edit ${amount} ${cmd} {}' >\"$PARTICULAR_EVENTS\"" : "true"})
+    (label :width 42 :halign "end" :text {round(amount, 2)})))
+
+(defwidget family-tab [name index]
+  (button :class {selected == index ? 'selected' : ''}
+    :onclick "eww -c \"$PARTICULAR_PANEL\" update selected=${index}"
+    (box :orientation "v" :space-evenly false
+      (label :style "color: ${model.swatches?.[index] ?: '#888888'};" :text "●")
+      (label :text name))))
+
+(defwidget controls []
+  (box :orientation "v" :space-evenly false :spacing 3
+    (box :spacing 4
+      (button :onclick "eww -c \"$PARTICULAR_PANEL\" update choosing=${!choosing}" {choosing ? 'Scenes ▴' : 'Scenes ▾'})
+      (button :onclick "echo 'save-as' >\"$PARTICULAR_EVENTS\"" "Save as…")
+      (button :active {model.can_undo ?: false} :onclick "echo 'control --undo' >\"$PARTICULAR_EVENTS\"" "Undo"))
+    (revealer :reveal choosing :transition "slidedown"
+      (scroll :height 110 :hscroll false
+        (box :orientation "v" :space-evenly false
+          (for item in {model.scenes}
+            (button :onclick "echo 'scene load ${item}' >\"$PARTICULAR_EVENTS\"" item)))))
+    (slider :caption "Speed" :amount {model.state?.global_speed ?: 0} :lo 0 :hi 2 :cmd "--speed")
+    (slider :caption "Softness" :amount {model.state?.softness ?: 0.5} :lo 0 :hi 1 :cmd "--softness")
+    (label :class "section" :halign "start" :text "Particle family")
+    (box :spacing 3
+      (family-tab :name "Red" :index 0) (family-tab :name "Orange" :index 1)
+      (family-tab :name "Yellow" :index 2) (family-tab :name "Green" :index 3)
+      (family-tab :name "Blue" :index 4) (family-tab :name "Purple" :index 5))
+    (slider :caption "Size ×" :amount {model.state?.sizes?.[selected] ?: 1} :lo 0.25 :hi 4 :cmd "--family ${names[selected]} --size")
+    (for channel in '[{"name":"red","i":0},{"name":"green","i":1},{"name":"blue","i":2},{"name":"opacity","i":3}]'
+      (slider :caption {channel.name} :amount {model.state?.colors?.[selected]?.[channel.i] ?: 0} :lo 0 :hi 1 :cmd "--family ${names[selected]} --${channel.name}"))
+    (label :class "section" :halign "start" :text "Attraction from ${names[selected]}")
+    (for target in names
+      (slider :caption "→ ${target}" :amount {model.state?.matrix?.[names[selected] + '_to_' + target] ?: 0} :lo -1 :hi 1 :cmd "--matrix ${names[selected]} ${target}"))
+    (box :spacing 4
+      (button :onclick "echo 'control --randomize' >\"$PARTICULAR_EVENTS\"" "Randomize attractions")
+      (button :onclick "echo 'control --save-default' >\"$PARTICULAR_EVENTS\"" "Save default")
+      (button :onclick "echo 'control --reset-default' >\"$PARTICULAR_EVENTS\"" "Restore default"))))
+
+(defwindow panel :monitor 0 :geometry (geometry :anchor "top right" :x "12px" :y "42px" :width "390px" :height "1px")
+  :stacking "fg" :exclusive false :namespace "particular-panel"
+  (box :class "particular" :orientation "v" :space-evenly false :spacing 5
+    (box :space-evenly false :spacing 8
+      (button :tooltip "Expand or collapse controls" :onclick "eww -c \"$PARTICULAR_PANEL\" update expanded=${!expanded}" {expanded ? '▾' : '▸'})
+      (label :halign "start" :hexpand true :text {model.running ? 'Particular · Running' : 'Particular · Stopped'})
+      (button :timeout "10s" :onclick "node \"$PARTICULAR_CLI\" widget ${model.running ? 'stop' : 'start'}" {model.running ? 'Stop' : 'Start'}))
+    (label :visible {model.error != ''} :wrap true :text {model.error})
+    (revealer :reveal {expanded && model.running} :transition "slidedown" (controls))))

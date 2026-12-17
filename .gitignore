@@ -1,0 +1,8 @@
+/target
+/native
+/node_modules
+/*.tgz
+/arch/*.tgz
+/arch/*.pkg.tar.*
+/arch/src/
+/arch/pkg/

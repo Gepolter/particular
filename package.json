@@ -1,0 +1,23 @@
+{
+  "name": "particular-wallpaper",
+  "version": "0.3.0",
+  "description": "GPU particle-life wallpaper for Linux Wayland layer-shell desktops",
+  "repository": { "type": "git", "url": "git+https://github.com/Gepolter/particular.git" },
+  "homepage": "https://github.com/Gepolter/particular#readme",
+  "bugs": { "url": "https://github.com/Gepolter/particular/issues" },
+  "keywords": ["wayland", "wallpaper", "hyprland", "particle-life", "wgpu"],
+  "license": "MIT",
+  "bin": { "particular": "bin/particular.mjs" },
+  "files": ["bin/*.mjs", "native/particle-paper", "desktop", "CONTRIBUTING.md", "docs/*.md", "docs/media/preview.png"],
+  "os": ["linux"],
+  "cpu": ["x64"],
+  "libc": ["glibc"],
+  "engines": { "node": ">=20" },
+  "packageManager": "pnpm@8.15.8",
+  "publishConfig": { "access": "public", "executableFiles": ["./native/particle-paper"] },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "pnpm run build",
+    "test": "cargo test --locked && node --test tests/cli.test.mjs"
+  }
+}
